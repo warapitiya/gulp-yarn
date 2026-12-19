@@ -7,15 +7,17 @@ export interface YarnRun {
   cwd: string;
 }
 
-// Records each run to the file in FAKE_YARN_LOG, then exits with FAKE_YARN_EXIT
-// (a code, or "SIGTERM" to be killed by that signal).
+// Records each run to the file in FAKE_YARN_LOG, then exits with FAKE_YARN_EXIT: a code, or
+// "SIGTERM" to kill the process the plugin spawned. That is the shell, unless the shell handed its
+// process over to yarn (bash does, dash doesn't), in which case it's this process.
 const RECORDER = `
 const fs = require('node:fs');
 const run = { args: process.argv.slice(2), cwd: process.cwd() };
 fs.appendFileSync(process.env.FAKE_YARN_LOG, JSON.stringify(run) + '\\n');
 const exit = process.env.FAKE_YARN_EXIT ?? '0';
 if (exit === 'SIGTERM') {
-  process.kill(process.pid, 'SIGTERM');
+  const spawnedByPlugin = process.ppid === Number(process.env.FAKE_YARN_PLUGIN_PID);
+  process.kill(spawnedByPlugin ? process.pid : process.ppid, 'SIGTERM');
 } else {
   process.exitCode = Number(exit);
 }

@@ -31,6 +31,7 @@ beforeEach(({ task }) => {
   log = path.join(root, `${task.id}.jsonl`);
   vi.stubEnv('FAKE_YARN_LOG', log);
   vi.stubEnv('FAKE_YARN_EXIT', '0');
+  vi.stubEnv('FAKE_YARN_PLUGIN_PID', String(process.pid));
   vi.stubEnv('PATH', `${binDir}${path.delimiter}${process.env.PATH}`);
 });
 
@@ -160,6 +161,7 @@ describe('errors', () => {
     );
   });
 
+  // Windows only reports a signal to the process that sent it.
   it.skipIf(process.platform === 'win32')('fails when yarn is terminated by a signal', async () => {
     vi.stubEnv('FAKE_YARN_EXIT', 'SIGTERM');
 
