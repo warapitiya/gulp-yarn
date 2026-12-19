@@ -1,6 +1,6 @@
 {
   "name": "gulp-yarn",
-  "version": "4.0.1",
+  "version": "5.0.0-beta.0",
   "description": "Automatically install node modules using Yarn.",
   "keywords": [
     "gulp",
