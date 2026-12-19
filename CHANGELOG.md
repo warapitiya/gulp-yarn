@@ -1,15 +1,34 @@
-# Changelog
+# gulp-yarn
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+## 5.0.0-beta.1
 
-### [4.0.1](https://github.com/warapitiya/gulp-yarn/compare/v4.0.0...v4.0.1) (2023-07-18)
+### Major Changes
+
+- a1879e2: Target yarn 4. v4's options were yarn 1 flags, and yarn 4 rejects every one of them.
+  
+  - `production` now runs `yarn workspaces focus --production`.
+  - New options for yarn 4's `install`: `immutable`, `immutableCache`, `checkCache`, `refreshLockfile`, `checkResolutions`, `inlineBuilds` and `mode` (`'skip-build'` or `'update-lockfile'`).
+  - Removed `dev`, `force`, `flat`, `noBinLinks`, `ignoreEngines`, `noProgress`, `noLockfile`, `ignoreScripts` and `nonInteractive`. Passing one throws a `PluginError` that names the replacement, e.g. `ignoreScripts` → `mode: 'skip-build'`. (`dev` never had an effect, even in yarn 1.)
+
+## 5.0.0-beta.0
+
+### Major Changes
+
+- 1ee028d: Require Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, following the upgrade of `which` to v7.
+- 1ee028d: - Files other than `package.json` now pass through the stream instead of being dropped.
+  - Invalid options now throw a `PluginError` when `yarn()` is called, instead of erroring when the first `package.json` arrives. Names like `toString` or `constructor` are now rejected too.
+  - No more `DEP0190` deprecation warning on Node.js 24+.
+  - A yarn process that fails to start now emits a `PluginError` instead of crashing the gulp process, and a process killed by a signal reports that signal.
+  - TypeScript types are now generated from the source: the plugin returns a `Transform` stream (was typed as a TTY `ReadStream`).
+
+## 4.0.1 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v4.0.0...v4.0.1)) (2023-07-18)
 
 
 ### Bug Fixes
 
 * refactor args formatting ([#52](https://github.com/warapitiya/gulp-yarn/issues/52)) ([9f1d12f](https://github.com/warapitiya/gulp-yarn/commit/9f1d12f3737af1a172d9e683bb7c2f2aeb9c8ce6))
 
-## [4.0.0](https://github.com/warapitiya/gulp-yarn/compare/v3.0.0...v4.0.0) (2022-10-23)
+## 4.0.0 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v3.0.0...v4.0.0)) (2022-10-23)
 
 
 ### Features
@@ -21,7 +40,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * default export to support commonjs ([dc4fcb6](https://github.com/warapitiya/gulp-yarn/commit/dc4fcb6c858024a6359a7b6acf28fe5624405dcf))
 
-## [3.0.0](https://github.com/warapitiya/gulp-yarn/compare/v2.0.0-beta.2...v3.0.0) (2021-03-03)
+## 3.0.0 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v2.0.0-beta.2...v3.0.0)) (2021-03-03)
 
 
 ### Features
