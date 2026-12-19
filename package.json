@@ -1,63 +1,65 @@
 {
   "name": "gulp-yarn",
-  "type": "commonjs",
   "version": "4.0.1",
   "description": "Automatically install node modules using Yarn.",
-  "author": "Malindu Warapitiya <warapitiya93@gmail.com>",
-  "license": "MIT",
+  "keywords": [
+    "gulp",
+    "gulpplugin",
+    "install",
+    "yarn",
+    "yarnpkg"
+  ],
   "homepage": "https://github.com/warapitiya/gulp-yarn",
+  "bugs": {
+    "url": "https://github.com/warapitiya/gulp-yarn/issues"
+  },
+  "license": "MIT",
+  "author": "Malindu Warapitiya <warapitiya93@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git://github.com/warapitiya/gulp-yarn.git"
   },
-  "bugs": {
-    "url": "https://github.com/warapitiya/gulp-yarn/issues"
-  },
-  "keywords": [
-    "gulpplugin",
-    "yarn",
-    "yarnpkg",
-    "gulp",
-    "install"
+  "files": [
+    "lib",
+    "CHANGELOG.md"
   ],
+  "type": "commonjs",
   "main": "lib/index.js",
-  "typings": "index.d.ts",
-  "engines": {
-    "node": ">=14"
-  },
+  "types": "lib/index.d.ts",
   "scripts": {
-    "build": "tsc",
-    "coveralls": "tap test --ts --coverage-report=text-lcov | coveralls",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "release": "standard-version",
-    "test": "tap test --ts",
-    "test:only": "tap test --ts -O",
-    "test:report": "tap test --ts --coverage-report=html"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:report": "vitest run --coverage"
   },
   "dependencies": {
     "plugin-error": "^2.0.0",
-    "which": "^2.0.2"
+    "which": "^7.0.0"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^0.27.0",
-    "@types/node": "^18.7.23",
-    "@types/sinon": "^10.0.13",
-    "@types/tap": "^15.0.7",
-    "@types/vinyl": "^2.0.6",
-    "@types/which": "^2.0.1",
-    "coveralls": "^3.1.1",
-    "eslint": "^8.24.0",
-    "eslint-plugin-import": "^2.26.0",
-    "mock-spawn": "^0.2.6",
-    "sinon": "^14.0.0",
-    "standard-version": "^9.0.0",
-    "tap": "^16.3.0",
-    "ts-node": "^10.9.1",
-    "typescript": "^4.8.4",
-    "vinyl": "^2.1.0"
+    "@changesets/cli": "^3.2.0",
+    "@types/gulp": "^4.0.18",
+    "@types/node": "^26.6.12",
+    "@types/vinyl": "^2.0.12",
+    "@types/which": "^3.0.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "gulp": "^5.0.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vinyl": "^3.0.1",
+    "vitest": "^5.1.2"
   },
-  "tap": {
-    "check-coverage": false
-  }
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@11.20.0"
 }

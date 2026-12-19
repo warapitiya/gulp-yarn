@@ -1,15 +1,13 @@
-# Changelog
+# gulp-yarn
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
-
-### [4.0.1](https://github.com/warapitiya/gulp-yarn/compare/v4.0.0...v4.0.1) (2023-07-18)
+## 4.0.1 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v4.0.0...v4.0.1)) (2023-07-18)
 
 
 ### Bug Fixes
 
 * refactor args formatting ([#52](https://github.com/warapitiya/gulp-yarn/issues/52)) ([9f1d12f](https://github.com/warapitiya/gulp-yarn/commit/9f1d12f3737af1a172d9e683bb7c2f2aeb9c8ce6))
 
-## [4.0.0](https://github.com/warapitiya/gulp-yarn/compare/v3.0.0...v4.0.0) (2022-10-23)
+## 4.0.0 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v3.0.0...v4.0.0)) (2022-10-23)
 
 
 ### Features
@@ -21,7 +19,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * default export to support commonjs ([dc4fcb6](https://github.com/warapitiya/gulp-yarn/commit/dc4fcb6c858024a6359a7b6acf28fe5624405dcf))
 
-## [3.0.0](https://github.com/warapitiya/gulp-yarn/compare/v2.0.0-beta.2...v3.0.0) (2021-03-03)
+## 3.0.0 ([compare](https://github.com/warapitiya/gulp-yarn/compare/v2.0.0-beta.2...v3.0.0)) (2021-03-03)
 
 
 ### Features

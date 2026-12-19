@@ -10,20 +10,13 @@
 <p  align="center">
 Because we <img alt="emoji=heart" src="https://github.com/warapitiya/assets/blob/master/heart-emoji.png?raw=true" width="15"> Yarn!</p>
 
-<p align="center">
-  <a href="https://travis-ci.com/warapitiya/gulp-yarn"><img alt="Travis Status" src="https://travis-ci.org/warapitiya/gulp-yarn.svg?branch=master"></a>
-  <a href='https://coveralls.io/github/warapitiya/gulp-yarn?branch=main'><img src='https://coveralls.io/repos/github/warapitiya/gulp-yarn/badge.svg?branch=main' alt='Coverage Status' /></a>
-  <a href="https://www.npmjs.com/package/gulp-yarn"><img src="https://img.shields.io/npm/v/gulp-yarn.svg" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/gulp-yarn"><img src="https://img.shields.io/npm/dt/gulp-yarn.svg" alt="npm downloads"></a>
-  <a href="https://eslint.org"><img src="https://img.shields.io/badge/code%20style-eslint-blue" alt="eslint"></a>
-</p>
-
 ---
 
 ### SUPPORT
 
 | node-version | gulp-yarn |
-|--------------|-----------|
+| ------------ | --------- |
+| \>= v22      | v5        |
 | \>= v14      | v4        |
 | \>= v10      | v3        |
 | Older        | v1        |
@@ -36,42 +29,47 @@ $ npm install gulp-yarn --save-dev
 
 # yarn
 $ yarn add gulp-yarn -D
+
+# pnpm
+$ pnpm add gulp-yarn -D
 ```
 
 ## Usage
+
+Yarn runs in the folder of every `package.json` in the stream. Other files pass through unchanged. Invalid options throw a `PluginError` as soon as `yarn()` is called.
 
 **BASIC:** Better performance when in same directory.
 
 ```javascript
 const { src } = require('gulp');
-var yarn = require('gulp-yarn');
+const yarn = require('gulp-yarn');
 
-const yarnTask = function () {
-  return src(['./package.json'])
-    .pipe(yarn());
-};
-
+function yarnTask() {
+  return src(['./package.json']).pipe(yarn());
+}
 ```
 
-**PRO:** Remember to include `yarn.lock` file.
+**PRO:** Include `yarn.lock` so the copied project installs the same versions.
 
 ```javascript
 const { src, dest } = require('gulp');
-var yarn = require('gulp-yarn');
+const yarn = require('gulp-yarn');
 
-const yarnTask = function () {
-  return src(['./package.json'])
+function yarnTask() {
+  return src(['./package.json', './yarn.lock'])
     .pipe(dest('./dist'))
-    .pipe(yarn({
-      production: true
-    }));
-};
+    .pipe(
+      yarn({
+        production: true,
+      }),
+    );
+}
 ```
 
 ## Options
 
 | Option         | Description                                                                                                                                                             | Type         |
-|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | production     | Using the `--production` flag, or when the NODE_ENV environment variable is set to production, Yarn will not install any package listed in devDependencies.             | Boolean      |
 | dev            | Yarn will only install listed devDependencies.                                                                                                                          | Boolean      |
 | flat           | Only allow one version of a package. On the first run this will prompt you to choose a single version for each package that is depended on at multiple version ranges.  | Boolean      |
@@ -81,16 +79,20 @@ const yarnTask = function () {
 | noProgress     | Disable progress bar                                                                                                                                                    | Boolean      |
 | noLockfile     | Don't read or generate a lockfile                                                                                                                                       | Boolean      |
 | ignoreScripts  | Don't run npm scripts during installation                                                                                                                               | Boolean      |
-| nonInteractive | Using the '--non-interactive' flag of yarn to avoid that during the resolution (yarn install) a user input is needed. [2770](https://github.com/yarnpkg/yarn/pull/2770) | Boolean      | 
+| nonInteractive | Using the '--non-interactive' flag of yarn to avoid that during the resolution (yarn install) a user input is needed. [2770](https://github.com/yarnpkg/yarn/pull/2770) | Boolean      |
 | args           | Pass any argument with `--` to execute with yarn                                                                                                                        | String/Array |
 
 ## Test
 
+Development uses [pnpm](https://pnpm.io) and [Vitest](https://vitest.dev) (Node.js >= 22.12).
+
 ```sh
-#run jest test
-yarn test
+pnpm install
+pnpm test
 ```
 
 ## Contribute
 
 Contributions are always welcome, no matter how large or small.
+
+Releases are managed with [Changesets](https://github.com/changesets/changesets). If your change affects users, run `pnpm changeset` and commit the generated file with it.
