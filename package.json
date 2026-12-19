@@ -51,6 +51,7 @@
     "@types/vinyl": "^2.0.12",
     "@types/which": "^3.0.5",
     "@vitest/coverage-v8": "^5.1.2",
+    "@yarnpkg/cli-dist": "4.19.0",
     "gulp": "^5.0.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",

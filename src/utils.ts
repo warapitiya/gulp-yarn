@@ -5,19 +5,26 @@
 import PluginError from 'plugin-error';
 
 import type { CommandOptions, Flag } from './commands';
-import { Commands } from './commands';
+import { Commands, MODES, REMOVED_OPTIONS } from './commands';
 
 export const PLUGIN_NAME = 'gulpYarn';
 
 /**
- * Turn plugin options into yarn arguments: flags first, then `args`, trimmed.
- * @throws {PluginError} for unsupported options or an `args` value that isn't a string or array.
+ * Turn plugin options into yarn arguments: the command (`install`, or `workspaces focus
+ * --production`), then flags, then `args`, trimmed.
+ * @throws {PluginError} for unsupported or conflicting options, or invalid values.
  */
 export function resolveYarnOptions(options: CommandOptions = {}): string[] {
-  const { args, ...flags } = options;
-  const yarnArgs: string[] = [];
+  const { args, production, mode, ...flags } = options;
+  const installArgs: string[] = [];
 
   for (const [key, value] of Object.entries(flags)) {
+    if (Object.hasOwn(REMOVED_OPTIONS, key)) {
+      throw new PluginError(
+        PLUGIN_NAME,
+        `'${key}' was a yarn 1 option and isn't supported since gulp-yarn 5: ${REMOVED_OPTIONS[key]}.`,
+      );
+    }
     if (!Object.hasOwn(Commands, key)) {
       throw new PluginError(
         PLUGIN_NAME,
@@ -25,9 +32,26 @@ export function resolveYarnOptions(options: CommandOptions = {}): string[] {
       );
     }
     if (value === true) {
-      yarnArgs.push(Commands[key as Flag]);
+      installArgs.push(Commands[key as Flag]);
     }
   }
+
+  if (mode !== undefined) {
+    if (!MODES.includes(mode)) {
+      throw new PluginError(PLUGIN_NAME, `'mode' must be one of: ${MODES.join(', ')}.`);
+    }
+    installArgs.push(`--mode=${mode}`);
+  }
+
+  if (production === true && installArgs.length > 0) {
+    throw new PluginError(
+      PLUGIN_NAME,
+      `'production' runs 'yarn workspaces focus', which doesn't accept ${installArgs.join(' ')}.`,
+    );
+  }
+
+  const yarnArgs =
+    production === true ? ['workspaces', 'focus', '--production'] : ['install', ...installArgs];
 
   if (!args) {
     return yarnArgs;

@@ -1,4 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 /** One run of the stand-in yarn: the arguments it received and the folder it ran in. */
@@ -23,22 +24,30 @@ if (exit === 'SIGTERM') {
 }
 `;
 
-/**
- * Put an executable named `yarn` (`yarn.cmd` on Windows) in `binDir`. It runs the recorder with
- * the current Node.js binary, so it needs no real yarn and nothing else on PATH.
- */
+/** Put an executable named `yarn` (`yarn.cmd` on Windows) in `binDir` that runs `script` with Node.js. */
+function installYarnCommand(binDir: string, script: string): void {
+  mkdirSync(binDir, { recursive: true });
+  if (process.platform === 'win32') {
+    writeFileSync(path.join(binDir, 'yarn.cmd'), `@"${process.execPath}" "${script}" %*\r\n`);
+  } else {
+    const yarn = path.join(binDir, 'yarn');
+    writeFileSync(yarn, `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`);
+    chmodSync(yarn, 0o755);
+  }
+}
+
+/** A stand-in `yarn` in `binDir` that records how it was run (see `readYarnRuns`). */
 export function installFakeYarn(binDir: string): void {
   mkdirSync(binDir, { recursive: true });
   const recorder = path.join(binDir, 'recorder.cjs');
   writeFileSync(recorder, RECORDER);
+  installYarnCommand(binDir, recorder);
+}
 
-  if (process.platform === 'win32') {
-    writeFileSync(path.join(binDir, 'yarn.cmd'), `@"${process.execPath}" "${recorder}" %*\r\n`);
-  } else {
-    const yarn = path.join(binDir, 'yarn');
-    writeFileSync(yarn, `#!/bin/sh\nexec "${process.execPath}" "${recorder}" "$@"\n`);
-    chmodSync(yarn, 0o755);
-  }
+/** The real yarn pinned in devDependencies (`@yarnpkg/cli-dist`), as `yarn` in `binDir`. */
+export function installRealYarn(binDir: string): void {
+  const yarnScript = createRequire(__filename).resolve('@yarnpkg/cli-dist/bin/yarn.js');
+  installYarnCommand(binDir, yarnScript);
 }
 
 /** Runs recorded in `log`, oldest first. */

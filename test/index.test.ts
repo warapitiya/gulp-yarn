@@ -9,7 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import gulpYarn from '../src';
 import type { CommandOptions } from '../src/commands';
-import { installFakeYarn, readYarnRuns } from './fake-yarn';
+import { installFakeYarn, readYarnRuns } from './yarn-bin';
 
 // Real gulp files, real `which` lookup, real spawn and shell. Only yarn itself is a stand-in:
 // an executable on PATH, in a folder with a space to check the path is quoted for the shell.
@@ -77,7 +77,7 @@ describe('files', () => {
       'package.json',
       'yarn.lock',
     ]);
-    expect(readYarnRuns(log)).toEqual([{ args: [], cwd: dir }]);
+    expect(readYarnRuns(log)).toEqual([{ args: ['install'], cwd: dir }]);
   });
 
   it('runs yarn once per package.json, each in its own folder', async () => {
@@ -103,30 +103,39 @@ describe('files', () => {
 });
 
 describe('options', () => {
-  it('passes flags, then args, which the shell splits into words', async () => {
+  it('passes the command, flags, then args, which the shell splits into words', async () => {
     await run('package.json', project('options'), {
-      production: true,
-      dev: false,
-      ignoreEngines: true,
-      args: ['--registry https://example.com', '  --frozen-lockfile '],
+      immutable: true,
+      checkCache: false,
+      mode: 'skip-build',
+      args: ['--inline-builds --json', '  --check-resolutions '],
     });
 
     expect(readYarnRuns(log).map(yarnRun => yarnRun.args)).toEqual([
       [
-        '--production',
-        '--ignore-engines',
-        '--registry',
-        'https://example.com',
-        '--frozen-lockfile',
+        'install',
+        '--immutable',
+        '--mode=skip-build',
+        '--inline-builds',
+        '--json',
+        '--check-resolutions',
       ],
     ]);
   });
 
-  it('passes an args string to the shell as given', async () => {
-    await run('package.json', project('args-string'), { args: 'production --no-bin-links' });
+  it('runs workspaces focus for production', async () => {
+    await run('package.json', project('production'), { production: true });
 
     expect(readYarnRuns(log).map(yarnRun => yarnRun.args)).toEqual([
-      ['production', '--no-bin-links'],
+      ['workspaces', 'focus', '--production'],
+    ]);
+  });
+
+  it('passes an args string to the shell as given', async () => {
+    await run('package.json', project('args-string'), { args: '--mode skip-build' });
+
+    expect(readYarnRuns(log).map(yarnRun => yarnRun.args)).toEqual([
+      ['install', '--mode', 'skip-build'],
     ]);
   });
 });

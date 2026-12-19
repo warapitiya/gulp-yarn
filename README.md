@@ -14,12 +14,14 @@ Because we <img alt="emoji=heart" src="https://github.com/warapitiya/assets/blob
 
 ### SUPPORT
 
-| node-version | gulp-yarn |
-| ------------ | --------- |
-| \>= v22      | v5        |
-| \>= v14      | v4        |
-| \>= v10      | v3        |
-| Older        | v1        |
+| gulp-yarn | Node.js                                | Yarn |
+| --------- | -------------------------------------- | ---- |
+| v5        | `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` | 4    |
+| v4        | \>= 14                                 | 1    |
+| v3        | \>= 10                                 | 1    |
+| v1        | older                                  | 1    |
+
+The `yarn` found on `PATH` runs the install, usually through [Corepack](https://yarnpkg.com/corepack) with the version in your `packageManager` field.
 
 ## Install
 
@@ -36,7 +38,7 @@ $ pnpm add gulp-yarn -D
 
 ## Usage
 
-Yarn runs in the folder of every `package.json` in the stream. Other files pass through unchanged. Invalid options throw a `PluginError` as soon as `yarn()` is called.
+`yarn install` runs in the folder of every `package.json` in the stream. Other files pass through unchanged. Invalid options throw a `PluginError` as soon as `yarn()` is called.
 
 **BASIC:** Better performance when in same directory.
 
@@ -68,19 +70,33 @@ function yarnTask() {
 
 ## Options
 
-| Option         | Description                                                                                                                                                             | Type         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| production     | Using the `--production` flag, or when the NODE_ENV environment variable is set to production, Yarn will not install any package listed in devDependencies.             | Boolean      |
-| dev            | Yarn will only install listed devDependencies.                                                                                                                          | Boolean      |
-| flat           | Only allow one version of a package. On the first run this will prompt you to choose a single version for each package that is depended on at multiple version ranges.  | Boolean      |
-| force          | This refetches all packages, even ones that were previously installed.                                                                                                  | Boolean      |
-| ignoreEngines  | Ignore all the required engines force by some packages.                                                                                                                 | Boolean      |
-| noBinLinks     | None of `node_module` bin links getting created.                                                                                                                        | Boolean      |
-| noProgress     | Disable progress bar                                                                                                                                                    | Boolean      |
-| noLockfile     | Don't read or generate a lockfile                                                                                                                                       | Boolean      |
-| ignoreScripts  | Don't run npm scripts during installation                                                                                                                               | Boolean      |
-| nonInteractive | Using the '--non-interactive' flag of yarn to avoid that during the resolution (yarn install) a user input is needed. [2770](https://github.com/yarnpkg/yarn/pull/2770) | Boolean      |
-| args           | Pass any argument with `--` to execute with yarn                                                                                                                        | String/Array |
+| Option           | Description                                                                                                                                         | Type                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| production       | Install only `dependencies`, skipping `devDependencies`. Runs `yarn workspaces focus --production`, so it can't be combined with the options below. | Boolean                               |
+| immutable        | Fail if the lockfile would be created or modified (`--immutable`).                                                                                  | Boolean                               |
+| immutableCache   | Fail if the cache folder would be modified (`--immutable-cache`).                                                                                   | Boolean                               |
+| checkCache       | Always refetch packages and check their checksums (`--check-cache`).                                                                                | Boolean                               |
+| refreshLockfile  | Refresh the package metadata stored in the lockfile (`--refresh-lockfile`).                                                                         | Boolean                               |
+| checkResolutions | Check that package resolutions are coherent (`--check-resolutions`).                                                                                | Boolean                               |
+| inlineBuilds     | Print the output of dependency build steps (`--inline-builds`).                                                                                     | Boolean                               |
+| mode             | `'skip-build'` skips build scripts (including `postinstall`); `'update-lockfile'` only updates the lockfile (`--mode`).                             | `'skip-build'` \| `'update-lockfile'` |
+| args             | Extra arguments for yarn, passed to the shell as given, e.g. `'--inline-builds'`.                                                                   | String/Array                          |
+
+### Upgrading from v4
+
+v4's options were yarn 1 flags, and yarn 4 rejects them. In v5 they throw a `PluginError` that names the replacement:
+
+| v4 option                  | In v5                                                         |
+| -------------------------- | ------------------------------------------------------------- |
+| `production`               | still `production` (now `yarn workspaces focus --production`) |
+| `ignoreScripts`            | `mode: 'skip-build'`                                          |
+| `force`                    | `checkCache`                                                  |
+| `noProgress`               | `enableProgressBars: false` in `.yarnrc.yml`                  |
+| `flat`                     | `resolutions` in `package.json`                               |
+| `ignoreEngines`            | not needed: yarn 4 doesn't check engines                      |
+| `nonInteractive`           | not needed: yarn 4 installs don't prompt                      |
+| `dev`                      | removed: it never had an effect, even in yarn 1               |
+| `noBinLinks`, `noLockfile` | removed: yarn 4 has no equivalent                             |
 
 ## Test
 
@@ -90,6 +106,8 @@ Development uses [pnpm](https://pnpm.io) and [Vitest](https://vitest.dev) (Node.
 pnpm install
 pnpm test
 ```
+
+The tests run the plugin twice over: against a stand-in `yarn` that records how it was called, and against the real yarn pinned in `devDependencies` (`@yarnpkg/cli-dist`), offline. After upgrading yarn, the real-yarn tests show which options changed behaviour.
 
 ## Contribute
 

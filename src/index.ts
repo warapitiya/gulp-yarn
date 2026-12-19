@@ -13,7 +13,8 @@ import type { CommandOptions } from './commands';
 import { PLUGIN_NAME, resolveYarnOptions } from './utils';
 
 /**
- * Run `yarn` in the directory of each `package.json` in the stream. Other files pass through.
+ * Run `yarn install` (yarn 4) in the directory of each `package.json` in the stream, or
+ * `yarn workspaces focus --production` with `production`. Other files pass through.
  * @throws {PluginError} right away for invalid options.
  */
 function gulpYarn(options?: CommandOptions): Transform {
